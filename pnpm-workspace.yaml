@@ -24,3 +24,8 @@ overrides:
   # Expo's build tooling (@expo/cli, @expo/xcpretty) pins vulnerable patch releases.
   'brace-expansion@>=4 <5.0.11': 5.0.11
   'js-yaml@>=4 <4.3.2': 4.3.2
+  # Patched transitive releases for the production audit: the agent SDK's MCP client (cross-spawn),
+  # the OpenAI SDK and React Native tooling (ws).
+  'cross-spawn@>=7 <7.1.1': 7.1.1
+  'ws@>=7 <7.5.14': 7.5.14
+  'ws@>=8 <8.23.0': 8.23.0
