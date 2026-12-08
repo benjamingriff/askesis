@@ -45,10 +45,10 @@ Expose Waddle (formerly Askesis) as a remote [Model Context Protocol](https://mo
 
 ## Phase 0 spike
 
-Scope: learn, not ship. The spike lives behind development-only configuration and never runs in production.
+Scope: learn, not ship. The endpoint stays off unless configured. Production may enable it for one owner's account, as in development, until OAuth arrives.
 
 - `/mcp` on the API speaks stateless Streamable HTTP through `@modelcontextprotocol/server` (`apps/api/src/modules/mcp/`).
-- A bearer token from `MCP_DEV_TOKEN` acts as the athlete whose Clerk user is `MCP_DEV_CLERK_USER_ID`. `pnpm dev:mcp` writes both to the worktree `.env` and prints the `claude mcp add` command. The API refuses this configuration when `NODE_ENV=production`.
+- A bearer token acts as the athlete whose Clerk user is `MCP_CLERK_USER_ID`. The API stores only its hex SHA-256 in `MCP_TOKEN_SHA256`. `pnpm dev:mcp` writes both to the worktree `.env` and prints the `claude mcp add` command. In production, generate a token (`openssl rand -base64 32`), set its hash (`printf %s "$TOKEN" | sha256sum`) and the owner's production Clerk user id on the API service, and redeploy.
 - Tools mirror the coach's, with an explicit `planId`; plan writes require `expectedDraftId` and `expectedEditNumber`, because edit numbers restart in a new draft. There is no generation horizon and no idempotency receipt; external logs and calibrations are recorded without run attribution.
 - Server instructions adapt the coaching prompt to an external agent. The coach's prompt and version are unchanged.
 
@@ -61,9 +61,9 @@ Questions the spike should answer:
 
 ### Try it locally
 
-1. `pnpm dev:setup`, then `pnpm dev:mcp` (add `--email you@example.com` to act as your own Clerk development account instead of the verification account). It writes `MCP_DEV_TOKEN` and `MCP_DEV_CLERK_USER_ID` to the worktree `.env` and prints a `claude mcp add` command containing the token. Treat that token as a password.
+1. `pnpm dev:setup`, then `pnpm dev:mcp` (add `--email you@example.com` to act as your own Clerk development account instead of the verification account). It writes `MCP_TOKEN_SHA256` and `MCP_CLERK_USER_ID` to the worktree `.env` and prints a `claude mcp add` command containing the token. Treat that token as a password.
 2. `pnpm dev` (restart it if it was already running), then run the printed command and start `claude`. `/mcp` lists the Waddle server; the `coach` prompt is available as a slash command.
-3. Watch the plan appear in the web app. Ctrl+C stops the servers; delete the two `MCP_DEV_*` lines from `.env` to turn the endpoint off.
+3. Watch the plan appear in the web app. Ctrl+C stops the servers; delete the two `MCP_*` lines from `.env` to turn the endpoint off.
 
 ## Spike findings
 

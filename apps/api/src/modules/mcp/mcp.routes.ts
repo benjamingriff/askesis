@@ -85,18 +85,18 @@ const handler = createMcpHandler(
 );
 
 /**
- * Development-only MCP access for the bring-your-own-agent spike
- * (docs/product/mcp-server-plan.md). A static token from `pnpm dev:mcp` acts as one configured
- * Clerk user; configuration refuses it in production. OAuth replaces this in a later phase.
+ * Single-user MCP access for the bring-your-own-agent spike (docs/product/mcp-server-plan.md).
+ * One bearer token, configured only as its SHA-256, acts as one configured Clerk user in any
+ * environment. OAuth replaces this in a later phase.
  */
 export function registerMcpRoutes(app: OpenAPIHono<AppEnvironment>) {
   app.all('/mcp', async (c) => {
     const config = getApiConfig();
-    if (!config.MCP_DEV_TOKEN || !config.MCP_DEV_CLERK_USER_ID)
+    if (!config.MCP_TOKEN_SHA256 || !config.MCP_CLERK_USER_ID)
       throw new ChatError('NOT_FOUND', 'The requested resource was not found.', 404);
     const header = c.req.header('authorization') ?? '';
     const credential = header.startsWith('Bearer ') ? header.slice(7) : '';
-    if (!timingSafeEqual(digest(credential), digest(config.MCP_DEV_TOKEN)))
+    if (!timingSafeEqual(digest(credential), Buffer.from(config.MCP_TOKEN_SHA256, 'hex')))
       return c.json(
         {
           error: {
@@ -112,11 +112,11 @@ export function registerMcpRoutes(app: OpenAPIHono<AppEnvironment>) {
       secretKey: config.CLERK_SECRET_KEY,
       publishableKey: config.CLERK_PUBLISHABLE_KEY,
     });
-    const athlete = await ensureAthlete(clerk, config.MCP_DEV_CLERK_USER_ID);
+    const athlete = await ensureAthlete(clerk, config.MCP_CLERK_USER_ID);
     return handler.fetch(c.req.raw, {
       authInfo: {
         token: credential,
-        clientId: 'waddle-development',
+        clientId: 'waddle-token',
         scopes: [],
         extra: { athleteId: athlete.id },
       },

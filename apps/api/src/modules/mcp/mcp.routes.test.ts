@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { resetApiConfigForTests } from '../../config.js';
 import type * as Service from './mcp.service.js';
@@ -33,8 +34,8 @@ const result = async (response: Response) => {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.stubEnv('MCP_DEV_TOKEN', token);
-  vi.stubEnv('MCP_DEV_CLERK_USER_ID', 'user_mcpTest');
+  vi.stubEnv('MCP_TOKEN_SHA256', createHash('sha256').update(token).digest('hex'));
+  vi.stubEnv('MCP_CLERK_USER_ID', 'user_mcpTest');
   resetApiConfigForTests();
   mocks.ensure.mockResolvedValue({ id: owner, displayName: 'Test', timezone: 'UTC' });
 });
@@ -43,9 +44,9 @@ afterEach(() => {
   resetApiConfigForTests();
 });
 
-it('is absent unless development access is configured', async () => {
-  vi.stubEnv('MCP_DEV_TOKEN', '');
-  vi.stubEnv('MCP_DEV_CLERK_USER_ID', '');
+it('is absent unless token access is configured', async () => {
+  vi.stubEnv('MCP_TOKEN_SHA256', '');
+  vi.stubEnv('MCP_CLERK_USER_ID', '');
   resetApiConfigForTests();
   expect((await rpc({ method: 'tools/list' })).status).toBe(404);
 });
