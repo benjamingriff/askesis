@@ -54,7 +54,7 @@ Optional source-map upload build credentials are `SENTRY_AUTH_TOKEN`, `SENTRY_OR
 
 Runtime `API_UPSTREAM` must point to the API's private hostname and actual listening port. It must include an HTTP scheme. `DNS_RESOLVER` must suit the private network: Docker defaults to `127.0.0.11`; the earlier Railway checkpoint used `[fd12::10]`. Reconfirm that network value rather than treating a recorded value as a permanent vendor contract. nginx listens on its configured container port; set the Railway target port consistently.
 
-`/api/` proxying disables buffering/cache with a 75-second read timeout. The API sends 15-second idle heartbeats and renews authenticated SSE connections at 45 seconds. `/internal/` returns 404. SPA routes fall back to `index.html`.
+`/api/` proxying disables buffering/cache with a 75-second read timeout. The API sends 15-second idle heartbeats and renews authenticated SSE connections at 45 seconds. `/mcp` is proxied the same way, with a 300-second read timeout, and stays 404 unless the API configures MCP access. `/internal/` returns 404. SPA routes fall back to `index.html`.
 
 ## Agent worker deployment
 

@@ -48,7 +48,7 @@ Expose Waddle (formerly Askesis) as a remote [Model Context Protocol](https://mo
 Scope: learn, not ship. The endpoint stays off unless configured. Production may enable it for one owner's account, as in development, until OAuth arrives.
 
 - `/mcp` on the API speaks stateless Streamable HTTP through `@modelcontextprotocol/server` (`apps/api/src/modules/mcp/`).
-- A bearer token acts as the athlete whose Clerk user is `MCP_CLERK_USER_ID`. The API stores only its hex SHA-256 in `MCP_TOKEN_SHA256`. `pnpm dev:mcp` writes both to the worktree `.env` and prints the `claude mcp add` command. In production, generate a token (`openssl rand -base64 32`), set its hash (`printf %s "$TOKEN" | sha256sum`) and the owner's production Clerk user id on the API service, and redeploy.
+- A bearer token acts as the athlete whose Clerk user is `MCP_CLERK_USER_ID`. The API stores only its hex SHA-256 in `MCP_TOKEN_SHA256`. `pnpm dev:mcp` writes both to the worktree `.env` and prints the `claude mcp add` command. In production, run `TOKEN=$(openssl rand -hex 32)`, set `MCP_TOKEN_SHA256` to the output of `printf %s "$TOKEN" | sha256sum | cut -d' ' -f1` and `MCP_CLERK_USER_ID` to the owner's production Clerk user id on the API service, and redeploy. Public nginx forwards `/mcp` to the private API, so the agent connects to `https://<web domain>/mcp`.
 - Tools mirror the coach's, with an explicit `planId`; plan writes require `expectedDraftId` and `expectedEditNumber`, because edit numbers restart in a new draft. There is no generation horizon and no idempotency receipt; external logs and calibrations are recorded without run attribution.
 - Server instructions adapt the coaching prompt to an external agent. The coach's prompt and version are unchanged.
 

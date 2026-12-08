@@ -56,6 +56,11 @@ it('rejects a wrong token before resolving the athlete', async () => {
   expect(response.headers.get('www-authenticate')).toBe('Bearer');
   expect(mocks.ensure).not.toHaveBeenCalled();
 });
+it('rejects an empty bearer even when the configured hash is of an empty token', async () => {
+  vi.stubEnv('MCP_TOKEN_SHA256', createHash('sha256').update('').digest('hex'));
+  resetApiConfigForTests();
+  expect((await rpc({ method: 'tools/list' }, '')).status).toBe(401);
+});
 it('lists plan tools that name their plan and draft edit', async () => {
   const response = await rpc({ method: 'tools/list' });
   expect(response.status).toBe(200);

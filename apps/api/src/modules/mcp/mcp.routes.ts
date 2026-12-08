@@ -96,7 +96,10 @@ export function registerMcpRoutes(app: OpenAPIHono<AppEnvironment>) {
       throw new ChatError('NOT_FOUND', 'The requested resource was not found.', 404);
     const header = c.req.header('authorization') ?? '';
     const credential = header.startsWith('Bearer ') ? header.slice(7) : '';
-    if (!timingSafeEqual(digest(credential), Buffer.from(config.MCP_TOKEN_SHA256, 'hex')))
+    if (
+      !credential ||
+      !timingSafeEqual(digest(credential), Buffer.from(config.MCP_TOKEN_SHA256, 'hex'))
+    )
       return c.json(
         {
           error: {
