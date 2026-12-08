@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createClerkClient } from '@clerk/backend';
@@ -11,9 +11,9 @@ import {
 } from './verification-config.js';
 
 /**
- * Mints development MCP access for one Clerk development user (the verification account unless
- * `--email` names another), writes it to the worktree's private .env and prints the Claude Code
- * command. Restart the API afterwards so it reads the new token.
+ * Mints MCP access for one Clerk development user (the verification account unless `--email`
+ * names another), writes the token's hash to the worktree's private .env and prints the Claude
+ * Code command, the only place the token itself appears. Restart the API afterwards.
  */
 const envPath = fileURLToPath(new URL('../../../../.env', import.meta.url));
 
@@ -45,16 +45,16 @@ async function main() {
   writeFileSync(
     envPath,
     upsertEnvironment(readFileSync(envPath, 'utf8'), {
-      MCP_DEV_TOKEN: token,
-      MCP_DEV_CLERK_USER_ID: userId,
+      MCP_TOKEN_SHA256: createHash('sha256').update(token).digest('hex'),
+      MCP_CLERK_USER_ID: userId,
     }),
     { mode: 0o600 },
   );
   const port = process.env.API_PORT ?? process.env.PORT ?? '3000';
-  // The token is a local credential: keep it out of commits, screenshots and shared logs.
+  // The token is a credential shown once: keep it out of commits, screenshots and shared logs.
   console.log(
     [
-      `Development MCP access now acts as ${email}. Restart pnpm dev so the API reads it.`,
+      `MCP access now acts as ${email}. Restart pnpm dev so the API reads it.`,
       'Connect Claude Code (replaces any earlier waddle server):',
       `  claude mcp remove waddle 2>/dev/null; claude mcp add --transport http waddle http://127.0.0.1:${port}/mcp --header "Authorization: Bearer ${token}"`,
     ].join('\n'),

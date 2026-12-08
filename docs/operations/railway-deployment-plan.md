@@ -24,6 +24,8 @@ AGENT_BOOTSTRAP_TOKEN=<shared API/worker secret, 32–200 characters>
 
 `IN_APP_COACH=hidden` removes the in-app coach from the product; production for the MCP release sets `hidden`.
 
+`MCP_TOKEN_SHA256` and `MCP_CLERK_USER_ID` together open `/mcp` to one owner's agent until OAuth: the hex SHA-256 of a bearer token and that owner's production Clerk user id. Leave both unset to keep `/mcp` at 404. See the [MCP server plan](../product/mcp-server-plan.md#phase-0-spike).
+
 `PORT` is provided by Railway; the server listens on `::`. Optional settings include `LOG_LEVEL`, `SENTRY_DSN` and `SENTRY_RELEASE`. Set explicit authorized origins: the API parser accepts an omitted/empty list and does not enforce a production allowlist at startup. `test` execution is forbidden in production; `unavailable` supports history/management without fresh coaching.
 
 The API image contains Atlas/migrations but its startup command does not apply migrations. Configure a pre-deploy job. The recorded Railway command was:
@@ -52,7 +54,7 @@ Optional source-map upload build credentials are `SENTRY_AUTH_TOKEN`, `SENTRY_OR
 
 Runtime `API_UPSTREAM` must point to the API's private hostname and actual listening port. It must include an HTTP scheme. `DNS_RESOLVER` must suit the private network: Docker defaults to `127.0.0.11`; the earlier Railway checkpoint used `[fd12::10]`. Reconfirm that network value rather than treating a recorded value as a permanent vendor contract. nginx listens on its configured container port; set the Railway target port consistently.
 
-`/api/` proxying disables buffering/cache with a 75-second read timeout. The API sends 15-second idle heartbeats and renews authenticated SSE connections at 45 seconds. `/internal/` returns 404. SPA routes fall back to `index.html`.
+`/api/` proxying disables buffering/cache with a 75-second read timeout. The API sends 15-second idle heartbeats and renews authenticated SSE connections at 45 seconds. `/mcp` is proxied the same way, with a 300-second read timeout, and stays 404 unless the API configures MCP access. `/internal/` returns 404. SPA routes fall back to `index.html`.
 
 ## Agent worker deployment
 

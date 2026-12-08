@@ -34,20 +34,20 @@ describe('parseApiConfig', () => {
       parseApiConfig({ ...validEnvironment, NODE_ENV: 'production', CHAT_EXECUTION_MODE: 'test' }),
     ).toThrow('forbidden in production');
   });
-  it('accepts development MCP access only as a complete pair outside production', () => {
-    const mcp = { MCP_DEV_TOKEN: 'm'.repeat(43), MCP_DEV_CLERK_USER_ID: 'user_2abcDEF123' };
-    expect(parseApiConfig({ ...validEnvironment, ...mcp }).MCP_DEV_CLERK_USER_ID).toBe(
-      'user_2abcDEF123',
-    );
+  it('accepts MCP token access only as a complete pair, including in production', () => {
+    const mcp = { MCP_TOKEN_SHA256: 'a'.repeat(64), MCP_CLERK_USER_ID: 'user_2abcDEF123' };
     expect(
-      parseApiConfig({ ...validEnvironment, MCP_DEV_TOKEN: '' }).MCP_DEV_TOKEN,
+      parseApiConfig({ ...validEnvironment, ...mcp, NODE_ENV: 'production' }).MCP_CLERK_USER_ID,
+    ).toBe('user_2abcDEF123');
+    expect(
+      parseApiConfig({ ...validEnvironment, MCP_TOKEN_SHA256: '' }).MCP_TOKEN_SHA256,
     ).toBeUndefined();
-    expect(() => parseApiConfig({ ...validEnvironment, MCP_DEV_TOKEN: mcp.MCP_DEV_TOKEN })).toThrow(
-      'MCP_DEV_TOKEN, MCP_DEV_CLERK_USER_ID',
-    );
-    expect(() => parseApiConfig({ ...validEnvironment, ...mcp, NODE_ENV: 'production' })).toThrow(
-      'Development MCP access is forbidden in production.',
-    );
+    expect(() =>
+      parseApiConfig({ ...validEnvironment, MCP_TOKEN_SHA256: mcp.MCP_TOKEN_SHA256 }),
+    ).toThrow('MCP_TOKEN_SHA256, MCP_CLERK_USER_ID');
+    expect(() =>
+      parseApiConfig({ ...validEnvironment, ...mcp, MCP_TOKEN_SHA256: 'raw-token-not-a-hash' }),
+    ).toThrow('MCP_TOKEN_SHA256');
   });
   it('parses authorized parties and defaults', () => {
     const config = parseApiConfig({
